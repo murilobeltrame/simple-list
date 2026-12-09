@@ -1,0 +1,12 @@
+<main class="home-page">
+  <section aria-labelledby="home-title">
+    <h1 id="home-title">Home</h1>
+    @if (!initialized()) {
+      <p role="status">Checking your session...</p>
+    } @else if (signedIn()) {
+      <p role="status">You are signed in.</p>
+    } @else {
+      <p role="status">You are not signed in.</p>
+    }
+  </section>
+</main>

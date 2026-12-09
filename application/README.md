@@ -1,59 +1,63 @@
-# Application
+# Simple List Application
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 21.2.29.
+Angular 21 application with Firebase Authentication and web Crashlytics preview integration.
 
-## Development server
+## Prerequisites
 
-To start a local development server, run:
+- Node.js 24.15.0 or another version supported by Angular 21
+- npm 11.12.1
+- Java for the Firebase Auth emulator
+- Firebase CLI 15.35.0 or later
 
-```bash
-ng serve
-```
+## Development
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
-
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+Start the normal application server:
 
 ```bash
-ng generate component component-name
+npm start
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+Open `http://localhost:4200/login`.
+
+## Safe Auth emulator testing
+
+The emulator is disabled by default. Set `environment.useAuthEmulator` to `true` only for explicit local testing. It also selects the `demo-simple-list` demo project and connects Auth to `http://127.0.0.1:9099`.
+
+From the repository root:
 
 ```bash
-ng generate --help
+firebase emulators:start --only auth --project demo-simple-list
 ```
 
-## Building
-
-To build the project run:
+In another terminal:
 
 ```bash
-ng build
+cd application
+npm start
 ```
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+Open `/login`, use `/register`, and submit unused test credentials. The emulator account and signed-in home state can be verified locally.
 
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
+## Tests and build
 
 ```bash
-ng test
+cd application
+npm test -- --watch=false
+npm run build
 ```
 
-## Running end-to-end tests
+The test command includes registration success, route, failure, privacy, and AXE accessibility specs.
 
-For end-to-end (e2e) testing, run:
+## Crashlytics preview status
 
-```bash
-ng e2e
-```
+`@firebase/crashlytics` 0.2.0 is installed and the Angular provider initializes against the existing Firebase app. Crashlytics for web is a preview and requires owner/Editor access, Blaze billing, telemetry API setup, and a separately authorized test project. Do not enable billing or APIs without authorization.
 
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
+Reporting uses synthetic, allowlisted category errors. It does not include submitted emails, passwords, tokens, raw provider messages, or request payloads. `recordError` is independent of the visible snack bar and may batch, sample, or fail delivery.
 
-## Additional Resources
+Firebase and `@firebase/app` are pinned together so AngularFire and Crashlytics use the same Firebase app registry. When upgrading Firebase, align the `@firebase/app` version with the one required by Firebase and check `npm ls firebase @firebase/app @firebase/crashlytics`.
 
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+## Release status
+
+- Live dashboard delivery: blocked until an authorized Blaze test project is available.
+- Screen-reader, keyboard, contrast, and viewport validation: automated AXE tests execute locally; manual validation remains required.
+- Representative-user timing and next-action checks: not started because no participants are available in this implementation environment.

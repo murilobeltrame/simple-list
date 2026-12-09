@@ -1,5 +1,7 @@
 export const environment = {
   production: false,
+  useAuthEmulator: false,
+  authEmulatorUrl: 'http://127.0.0.1:9099',
   firebaseConfig: {
     apiKey: "AIzaSyCpYWOLIGM_52KsCIa2pq19yxhgvzDNEdw",
     authDomain: "simple-list-a7094.firebaseapp.com",
