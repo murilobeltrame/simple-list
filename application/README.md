@@ -48,6 +48,17 @@ npm run build
 
 The test command includes registration success, route, failure, privacy, and AXE accessibility specs.
 
+Home session and logout behavior has focused component and AXE tests:
+
+```bash
+cd application
+npm test -- --watch=false
+```
+
+The home page hides protected content until Firebase Authentication confirms a session. A confirmed signed-in session shows a responsive Material toolbar with a native **Log out** action. Sign-out is guarded against repeated activation, reports retryable active-session failures, and routes confirmed signed-out entries to `/login`. Router failures are reported separately and can be retried.
+
+An Auth emulator logout integration harness has not yet been implemented. For manual testing, the emulator setup above uses `demo-simple-list` at `127.0.0.1:9099`. The existing login page has no sign-in form, so same-account reauthentication must use an emulator-backed harness.
+
 ## Crashlytics preview status
 
 `@firebase/crashlytics` 0.2.0 is installed and the Angular provider initializes against the existing Firebase app. Crashlytics for web is a preview and requires owner/Editor access, Blaze billing, telemetry API setup, and a separately authorized test project. Do not enable billing or APIs without authorization.
@@ -58,6 +69,8 @@ Firebase and `@firebase/app` are pinned together so AngularFire and Crashlytics 
 
 ## Release status
 
+- Logout implementation: focused component and AXE specs pass (17 tests total); production build passes with an initial-bundle budget warning. Route/auth integration coverage remains incomplete.
+- Logout emulator/browser/manual status: emulator integration has not been implemented or run; responsive, keyboard-only, screen-reader, timing, and representative-user checks remain unperformed.
 - Live dashboard delivery: blocked until an authorized Blaze test project is available.
 - Screen-reader, keyboard, contrast, and viewport validation: automated AXE tests execute locally; manual validation remains required.
 - Representative-user timing and next-action checks: not started because no participants are available in this implementation environment.
