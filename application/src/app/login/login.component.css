@@ -1,0 +1,21 @@
+:host {
+  display: block;
+  min-height: 100dvh;
+}
+
+.login-page {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  box-sizing: border-box;
+}
+
+.login-card {
+  width: min(28rem, 100%);
+  box-sizing: border-box;
+  padding: 2rem;
+  border: 1px solid #bdbdbd;
+  border-radius: 0.75rem;
+  text-align: center;
+}
