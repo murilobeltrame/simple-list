@@ -19,6 +19,19 @@ npm start
 
 Open `http://localhost:4200/login`.
 
+## Sign-in options
+
+The login page supports email/password and Google sign-in. Google sign-in opens a popup and falls
+back to redirect when the browser blocks popups. If Firebase requires account ownership
+confirmation, the user must sign in with the existing password before Google can be linked.
+When Google sign-in succeeds but the account has no password provider, the page offers password
+setup; skipping or failing setup preserves the Google session and continues to home.
+
+Google sign-in requires the provider to be enabled and the deployed application's domains to be
+authorized in Firebase Authentication. Confirm the one-account-per-email policy and provider
+trust behavior only in an authorized non-production Firebase project before release. This
+repository does not change Firebase provider settings.
+
 ## Safe Auth emulator testing
 
 The emulator is disabled by default. Set `environment.useAuthEmulator` to `true` only for explicit local testing. It also selects the `demo-simple-list` demo project and connects Auth to `http://127.0.0.1:9099`.
@@ -37,6 +50,9 @@ npm start
 ```
 
 Open `/login`, use `/register`, and submit unused test credentials. The emulator account and signed-in home state can be verified locally.
+The Auth emulator integration spec is opt-in with this setting and uses synthetic accounts. Google
+provider behavior may vary by emulator version; service tests cover collision recovery and
+same-account linking. Do not use production or real-user accounts for sign-in validation.
 
 ## Tests and build
 
@@ -57,7 +73,7 @@ npm test -- --watch=false
 
 The home page hides protected content until Firebase Authentication confirms a session. A confirmed signed-in session shows a responsive Material toolbar with a native **Log out** action. Sign-out is guarded against repeated activation, reports retryable active-session failures, and routes confirmed signed-out entries to `/login`. Router failures are reported separately and can be retried.
 
-An Auth emulator logout integration harness has not yet been implemented. For manual testing, the emulator setup above uses `demo-simple-list` at `127.0.0.1:9099`. The existing login page has no sign-in form, so same-account reauthentication must use an emulator-backed harness.
+An Auth emulator logout integration harness has not yet been implemented. For manual testing, the emulator setup above uses `demo-simple-list` at `127.0.0.1:9099`. The login page supports email/password and Google sign-in; use synthetic accounts for reauthentication checks.
 
 ## Crashlytics preview status
 

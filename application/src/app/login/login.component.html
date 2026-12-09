@@ -1,7 +1,136 @@
 <main class="login-page">
   <section class="login-card" aria-labelledby="login-title">
     <h1 id="login-title">Welcome to Simple List</h1>
-    <p>Sign in or create an account to continue.</p>
+    <p>Sign in to continue to your lists.</p>
+
+    @if (pending()) {
+      <p class="status-message" role="status" aria-live="polite">
+        {{ statusMessage() }}
+      </p>
+    }
+    @if (feedback()) {
+      <p class="error-message" role="alert">{{ feedback() }}</p>
+    }
+
+    @if (flow() === 'login') {
+      <form [formGroup]="form" (ngSubmit)="submitEmail()" novalidate>
+        <mat-form-field appearance="outline">
+          <mat-label>Email</mat-label>
+          <input
+            matInput
+            id="email"
+            name="email"
+            type="email"
+            autocomplete="email"
+            formControlName="email"
+          />
+          @if (form.controls.email.touched && form.controls.email.hasError('required')) {
+            <mat-error>Email is required.</mat-error>
+          } @else if (form.controls.email.touched && form.controls.email.hasError('email')) {
+            <mat-error>Enter a valid email address.</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Password</mat-label>
+          <input
+            matInput
+            id="password"
+            name="password"
+            type="password"
+            autocomplete="current-password"
+            formControlName="password"
+          />
+          @if (form.controls.password.touched && form.controls.password.hasError('required')) {
+            <mat-error>Password is required.</mat-error>
+          }
+        </mat-form-field>
+
+        <button matButton="filled" type="submit" [disabled]="pending()">
+          {{ pending() ? 'Signing in...' : 'Sign in with email' }}
+        </button>
+      </form>
+
+      <div class="separator" aria-hidden="true">or</div>
+      <button
+        matButton="outlined"
+        type="button"
+        class="google-button"
+        [disabled]="pending()"
+        (click)="signInGoogle()"
+      >
+        Sign in with Google
+      </button>
+    } @else if (flow() === 'collision') {
+      <section aria-labelledby="collision-title">
+        <h2 id="collision-title">Confirm your existing account</h2>
+        <p>
+          Sign in to <strong>{{ collisionEmail() }}</strong> to link Google to your account.
+        </p>
+        <form [formGroup]="collisionForm" (ngSubmit)="confirmExistingAccount()" novalidate>
+          <mat-form-field appearance="outline">
+            <mat-label>Existing account password</mat-label>
+            <input
+              matInput
+              id="collision-password"
+              type="password"
+              autocomplete="current-password"
+              formControlName="password"
+            />
+            @if (
+              collisionForm.controls.password.touched &&
+              collisionForm.controls.password.hasError('required')
+            ) {
+              <mat-error>Password is required.</mat-error>
+            }
+          </mat-form-field>
+          <button matButton="filled" type="submit" [disabled]="pending()">
+            Confirm and link Google
+          </button>
+          <button matButton="text" type="button" [disabled]="pending()" (click)="cancelCollision()">
+            Cancel
+          </button>
+        </form>
+      </section>
+    } @else {
+      <section aria-labelledby="password-setup-title">
+        <h2 id="password-setup-title">Set a password</h2>
+        <p>Add password sign-in to this Google account. Your lists stay with this account.</p>
+        <form [formGroup]="passwordSetupForm" (ngSubmit)="submitPasswordSetup()" novalidate>
+          <mat-form-field appearance="outline">
+            <mat-label>New password</mat-label>
+            <input
+              matInput
+              id="setup-password"
+              type="password"
+              autocomplete="new-password"
+              formControlName="password"
+            />
+            @if (
+              passwordSetupForm.controls.password.touched &&
+              passwordSetupForm.controls.password.hasError('required')
+            ) {
+              <mat-error>Password is required.</mat-error>
+            } @else if (
+              passwordSetupForm.controls.password.touched &&
+              passwordSetupForm.controls.password.hasError('minlength')
+            ) {
+              <mat-error>Password must be at least 6 characters.</mat-error>
+            }
+          </mat-form-field>
+          <button matButton="filled" type="submit" [disabled]="pending()">Save password</button>
+          <button
+            matButton="text"
+            type="button"
+            [disabled]="pending()"
+            (click)="skipPasswordSetup()"
+          >
+            Continue with Google
+          </button>
+        </form>
+      </section>
+    }
+
     <a matButton="filled" routerLink="/register" id="create-account-link">Create account</a>
   </section>
 </main>
