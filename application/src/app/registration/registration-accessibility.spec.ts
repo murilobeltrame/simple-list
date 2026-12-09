@@ -1,7 +1,9 @@
 import * as axe from 'axe-core';
 import { TestBed } from '@angular/core/testing';
+import { MatSnackBar } from '@angular/material/snack-bar';
 import { provideRouter } from '@angular/router';
 import { LoginComponent } from '../login/login.component';
+import { LoginService } from '../login/login.service';
 import { RegistrationComponent } from '../registration/registration.component';
 import { RegistrationService } from './registration.service';
 import { RegistrationDiagnosticsService } from './registration-diagnostics.service';
@@ -12,6 +14,14 @@ describe('registration accessibility', () => {
       imports: [LoginComponent, RegistrationComponent],
       providers: [
         provideRouter([]),
+        {
+          provide: LoginService,
+          useValue: {
+            completeGoogleRedirect: vi.fn().mockResolvedValue(null),
+            hasPasswordProvider: vi.fn().mockReturnValue(true),
+          },
+        },
+        { provide: MatSnackBar, useValue: { open: vi.fn() } },
         { provide: RegistrationService, useValue: { register: vi.fn() } },
         { provide: RegistrationDiagnosticsService, useValue: { report: vi.fn() } },
       ],

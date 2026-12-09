@@ -17,5 +17,46 @@
   padding: 2rem;
   border: 1px solid #bdbdbd;
   border-radius: 0.75rem;
+}
+
+h1,
+h2,
+.login-card > p,
+.separator {
   text-align: center;
+}
+
+form {
+  display: grid;
+  gap: 0.75rem;
+}
+
+mat-form-field {
+  width: 100%;
+}
+
+.separator {
+  margin: 0.75rem 0;
+  color: #555;
+}
+
+.google-button,
+#create-account-link {
+  width: 100%;
+}
+
+#create-account-link {
+  margin-top: 1rem;
+}
+
+.error-message {
+  color: #b3261e;
+}
+
+.status-message {
+  color: #333;
+}
+
+button {
+  min-height: 2.75rem;
 }
