@@ -1,12 +1,50 @@
 <main class="home-page">
-  <section aria-labelledby="home-title">
-    <h1 id="home-title">Home</h1>
-    @if (!initialized()) {
+  @if (!initialized()) {
+    <section class="session-status" aria-labelledby="session-status-title">
+      <h1 id="session-status-title" class="visually-hidden">Home</h1>
       <p role="status">Checking your session...</p>
-    } @else if (signedIn()) {
-      <p role="status">You are signed in.</p>
-    } @else {
-      <p role="status">You are not signed in.</p>
-    }
-  </section>
+    </section>
+  } @else if (signedIn()) {
+    <div class="home-shell">
+      <header>
+        <mat-toolbar>
+          <span class="toolbar-title">Simple List</span>
+          <span class="toolbar-spacer"></span>
+          <button
+            matButton="filled"
+            type="button"
+            data-testid="logout-button"
+            [disabled]="logoutPending()"
+            (click)="logout()"
+          >
+            {{ logoutPending() ? 'Logging out...' : 'Log out' }}
+          </button>
+        </mat-toolbar>
+      </header>
+      <section class="home-content" aria-labelledby="home-title">
+        <h1 id="home-title">Home</h1>
+        @if (logoutPending()) {
+          <p role="status" aria-live="polite">Logging out of your account...</p>
+        }
+        @if (logoutError()) {
+          <div class="failure-panel" role="alert">
+            <p>We could not log you out. Please try again.</p>
+            <button matButton="outlined" type="button" (click)="logout()">Retry logout</button>
+          </div>
+        }
+      </section>
+    </div>
+  } @else {
+    <section class="session-status" aria-labelledby="session-status-title">
+      <h1 id="session-status-title" class="visually-hidden">Home</h1>
+      @if (navigationError()) {
+        <div role="alert">
+          <p>We could not open the login page.</p>
+          <button matButton="filled" type="button" (click)="retryNavigation()">Retry navigation</button>
+        </div>
+      } @else {
+        <p role="status">You are signed out. Opening login...</p>
+      }
+    </section>
+  }
 </main>

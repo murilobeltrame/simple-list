@@ -71,3 +71,10 @@ node_modules/
 # SuperPowers
 
 **/docs/superpowers/**
+
+# Environment and system files
+.env*
+.DS_Store
+Thumbs.db
+dist/
+build/
