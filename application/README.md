@@ -6,7 +6,7 @@ Angular 21 application with Firebase Authentication and web Crashlytics preview 
 
 - Node.js 24.15.0 or another version supported by Angular 21
 - npm 11.12.1
-- Java for the Firebase Auth emulator
+- Java for the Firebase Auth and Firestore emulators
 - Firebase CLI 15.35.0 or later
 
 ## Development
@@ -32,14 +32,36 @@ authorized in Firebase Authentication. Confirm the one-account-per-email policy 
 trust behavior only in an authorized non-production Firebase project before release. This
 repository does not change Firebase provider settings.
 
+## Private lists and Firestore rules
+
+The authenticated home stores each user's lists in the root `lists` collection. Each document
+contains an `ownerId`, title, and `done` status initialized to `false`; its Firestore document ID
+is mapped to an internal identifier, not stored as a field or shown in the interface. The status
+is not shown or changed in this delivery. Firestore rules restrict access to the authenticated
+owner, and list queries are scoped to that owner. The root and application `firestore.rules` files
+are kept in sync.
+
+Run the owner-isolation and document-validation checks against local emulators from the repository
+root:
+
+```bash
+firebase emulators:exec --only auth,firestore --project demo-simple-list "python3 scripts/firestore-rules.integration.py"
+```
+
+The script creates synthetic accounts only in the local emulators. Java and Python 3 are required;
+it does not connect to a production Firebase project.
+
 ## Safe Auth emulator testing
 
-The emulator is disabled by default. Set `environment.useAuthEmulator` to `true` only for explicit local testing. It also selects the `demo-simple-list` demo project and connects Auth to `http://127.0.0.1:9099`.
+The emulators are disabled by default. For explicit local testing, set both
+`environment.useAuthEmulator` and `environment.useFirestoreEmulator` to `true`. This selects the
+`demo-simple-list` demo project and connects Auth to `http://127.0.0.1:9099` and Firestore to
+`127.0.0.1:8080`.
 
 From the repository root:
 
 ```bash
-firebase emulators:start --only auth --project demo-simple-list
+firebase emulators:start --only auth,firestore --project demo-simple-list
 ```
 
 In another terminal:

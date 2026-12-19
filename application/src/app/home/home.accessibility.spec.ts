@@ -4,6 +4,7 @@ import { Auth } from '@angular/fire/auth';
 import { provideRouter } from '@angular/router';
 import { BehaviorSubject } from 'rxjs';
 
+import { ListService } from '../lists/list.service';
 import { HomeComponent } from './home.component';
 
 const mocks = vi.hoisted(() => ({
@@ -17,13 +18,21 @@ vi.mock('@angular/fire/auth', () => {
 });
 
 describe('home accessibility', () => {
-  it('has no automated AXE violations in the signed-in toolbar', async () => {
+  it('has no automated AXE violations in the signed-in home', async () => {
     mocks.authState.mockReturnValue(new BehaviorSubject({ uid: 'test-user' }).asObservable());
     await TestBed.configureTestingModule({
       imports: [HomeComponent],
       providers: [
         provideRouter([]),
         { provide: Auth, useValue: { currentUser: { uid: 'test-user' } } },
+        {
+          provide: ListService,
+          useValue: {
+            watchLists: () => new BehaviorSubject([]).asObservable(),
+            createList: vi.fn(),
+            deleteList: vi.fn(),
+          },
+        },
       ],
     }).compileComponents();
 
