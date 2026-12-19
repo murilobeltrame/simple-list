@@ -22,7 +22,7 @@
         </mat-toolbar>
       </header>
       <section class="home-content" aria-labelledby="home-title">
-        <h1 id="home-title">Home</h1>
+        <h1 id="home-title">My lists</h1>
         @if (logoutPending()) {
           <p role="status" aria-live="polite">Logging out of your account...</p>
         }
@@ -32,6 +32,115 @@
             <button matButton="outlined" type="button" (click)="logout()">Retry logout</button>
           </div>
         }
+        @if (listsLoading()) {
+          <p role="status">Loading your lists...</p>
+        } @else if (listsError()) {
+          <div class="failure-panel" role="alert">
+            <p>We could not load your lists. Please try again.</p>
+            <button matButton="outlined" type="button" (click)="retryListLoading()">
+              Retry loading lists
+            </button>
+          </div>
+        } @else {
+          @if (listNoLongerAvailable()) {
+            <p role="status">That list is no longer available. Your list view has been updated.</p>
+          }
+          @if (lists().length === 0) {
+            <p data-testid="empty-list-state">You have no lists yet. Add one to get started.</p>
+          } @else {
+            <ul class="list-collection" aria-label="Your lists">
+              @for (list of lists(); track list.id) {
+                <li>
+                  <button
+                    matButton="outlined"
+                    type="button"
+                    class="list-option"
+                    [class.selected]="selectedListId() === list.id"
+                    [attr.aria-pressed]="selectedListId() === list.id"
+                    [disabled]="deletePending()"
+                    (click)="selectList(list.id)"
+                  >
+                    {{ list.title }}
+                  </button>
+                </li>
+              }
+            </ul>
+          }
+
+          @if (createFormOpen()) {
+            <form class="list-form" [formGroup]="listForm" (ngSubmit)="createList()" novalidate>
+              <label for="new-list-title">List title</label>
+              <input
+                id="new-list-title"
+                type="text"
+                autocomplete="off"
+                formControlName="title"
+                [attr.aria-invalid]="listTitleControl.invalid && listTitleControl.touched"
+                [attr.aria-describedby]="
+                  listTitleControl.invalid && listTitleControl.touched ? 'list-title-error' : null
+                "
+              />
+              @if (listTitleControl.invalid && listTitleControl.touched) {
+                <p id="list-title-error" class="form-error" role="alert">
+                  Enter a title with at least one non-space character.
+                </p>
+              }
+              @if (createError()) {
+                <p class="form-error" role="alert">We could not save this list. Your title is still here; please retry.</p>
+              }
+              <div class="form-actions">
+                <button matButton="filled" type="submit" [disabled]="createPending()">
+                  {{ createPending() ? 'Saving...' : 'Save list' }}
+                </button>
+                <button matButton="outlined" type="button" [disabled]="createPending()" (click)="cancelCreate()">
+                  Cancel
+                </button>
+              </div>
+            </form>
+          }
+
+          @if (selectedList(); as selected) {
+            <div class="list-actions">
+              <button matButton="outlined" type="button" (click)="requestDelete()">Delete selected list</button>
+            </div>
+            @if (deleteConfirmationOpen()) {
+              <section class="confirmation-panel" aria-labelledby="delete-confirmation-title">
+                <h2 id="delete-confirmation-title">Delete "{{ selected.title }}"?</h2>
+                <p>This removes the list. Separate associated content will be kept.</p>
+                @if (deleteError()) {
+                  <p class="form-error" role="alert">
+                    We could not delete this list. It is still available; please retry.
+                  </p>
+                }
+                <div class="form-actions">
+                  <button
+                    matButton="filled"
+                    type="button"
+                    [disabled]="deletePending()"
+                    (click)="confirmDelete()"
+                  >
+                    {{ deletePending() ? 'Deleting...' : 'Confirm delete' }}
+                  </button>
+                  <button matButton="outlined" type="button" [disabled]="deletePending()" (click)="cancelDelete()">
+                    Cancel
+                  </button>
+                </div>
+              </section>
+            }
+          }
+        }
+
+        <button
+          matButton="filled"
+          class="add-list-button"
+          type="button"
+          aria-label="Add a list"
+          data-testid="add-list-button"
+          [disabled]="listsLoading() || listsError() || createFormOpen() || createPending()"
+          (click)="openCreateForm()"
+        >
+          +
+        </button>
       </section>
     </div>
   } @else {

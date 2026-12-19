@@ -2,6 +2,9 @@ export const environment = {
   production: false,
   useAuthEmulator: false,
   authEmulatorUrl: 'http://127.0.0.1:9099',
+  useFirestoreEmulator: false,
+  firestoreEmulatorHost: '127.0.0.1',
+  firestoreEmulatorPort: 8080,
   firebaseConfig: {
     apiKey: "AIzaSyCpYWOLIGM_52KsCIa2pq19yxhgvzDNEdw",
     authDomain: "simple-list-a7094.firebaseapp.com",

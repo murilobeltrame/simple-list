@@ -2,8 +2,9 @@ import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Auth } from '@angular/fire/auth';
 import { provideRouter, Router } from '@angular/router';
-import { Subject } from 'rxjs';
+import { of, Subject } from 'rxjs';
 
+import { ListService } from '../lists/list.service';
 import { HomeComponent } from './home.component';
 
 const mocks = vi.hoisted(() => ({
@@ -32,6 +33,14 @@ describe('home signed-out routing', () => {
           { path: 'login', component: LoginTestComponent },
         ]),
         { provide: Auth, useValue: { currentUser: null } },
+        {
+          provide: ListService,
+          useValue: {
+            watchLists: () => of([]),
+            createList: vi.fn(),
+            deleteList: vi.fn(),
+          },
+        },
       ],
     }).compileComponents();
 
